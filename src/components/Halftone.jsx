@@ -101,12 +101,15 @@ export default function Halftone({ tone = 'light', className = '' }) {
     }
 
     const onPointer = (event) => {
-      if (event.pointerType !== 'mouse' || reduce.matches) return
+      if (reduce.matches) return
+      if (event.pointerType !== 'mouse' && event.pointerType !== 'touch' && event.pointerType !== 'pen') return
       const rect = parent.getBoundingClientRect()
       pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top }
+      start()
     }
 
     const onLeave = () => { pointer = null }
+    const onUp = () => { pointer = null }
 
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
@@ -133,7 +136,10 @@ export default function Halftone({ tone = 'light', className = '' }) {
     observer.observe(parent)
     resizeObserver.observe(parent)
     parent.addEventListener('pointermove', onPointer, { passive: true })
+    parent.addEventListener('pointerdown', onPointer, { passive: true })
     parent.addEventListener('pointerleave', onLeave)
+    parent.addEventListener('pointerup', onUp)
+    parent.addEventListener('pointercancel', onUp)
     document.addEventListener('visibilitychange', onVisibility)
     reduce.addEventListener?.('change', onReduce)
 
@@ -142,7 +148,10 @@ export default function Halftone({ tone = 'light', className = '' }) {
       observer.disconnect()
       resizeObserver.disconnect()
       parent.removeEventListener('pointermove', onPointer)
+      parent.removeEventListener('pointerdown', onPointer)
       parent.removeEventListener('pointerleave', onLeave)
+      parent.removeEventListener('pointerup', onUp)
+      parent.removeEventListener('pointercancel', onUp)
       document.removeEventListener('visibilitychange', onVisibility)
       reduce.removeEventListener?.('change', onReduce)
     }

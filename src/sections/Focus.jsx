@@ -1,4 +1,5 @@
 import { about, method, platforms, identity } from '../data/content'
+import Flow from '../components/Flow'
 
 export default function Focus() {
   return (
@@ -31,6 +32,8 @@ export default function Focus() {
             ))}
           </div>
         </div>
+
+        <Flow />
       </div>
     </section>
   )

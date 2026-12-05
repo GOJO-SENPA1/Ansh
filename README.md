@@ -65,10 +65,17 @@ header hides on scroll down and returns on scroll up.
   near the pointer, and the loop pauses offscreen or when the tab is hidden.
 - A fixed grain overlay, a lagging accent cursor ring, magnetic buttons, a
   scrolling class marquee, scroll reveals, and a subtle ledger tilt.
+- A case-flow diagram in the Method section: three inputs, the record node,
+  three outcomes, SVG connectors drawn on view, and a Play again button. It
+  stacks vertically on mobile.
+- The footer name is drawn as a halftone dot wordmark. The dots assemble when
+  the footer enters and react to the pointer or a touch.
+- On mobile, the halftone reacts to touch, taps leave a ripple, buttons get a
+  press state, and the statement fills word by word.
 - Everything is progressive: no new dependencies, no WebGL, no external
   assets. The page works without JavaScript. `prefers-reduced-motion` disables
-  the cursor, marquee, magnetic and tilt motion, and reveals, and draws the
-  halftone as a static field.
+  the cursor, marquee, magnetic, tilt, tap ripple, flow and footer assemble,
+  and reveals, and draws the halftone as a static field.
 
 ## OG image
 
@@ -93,7 +100,8 @@ src/
   index.css           design tokens and every component
   hooks.js            nav state + statement word fill
   lib.js              date formatting
-  components/          Nav, Halftone, Cursor, Magnetic, Marquee
+  components/          Nav, Halftone, Cursor, Magnetic, Marquee, Flow,
+                      FooterWordmark, TapRipple
   sections/           Hero, Record, Statement, Focus, Advisories,
                       Technical, Writing, Contact
 public/               favicon.svg, og.png

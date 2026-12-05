@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import Nav from './components/Nav'
 import Marquee from './components/Marquee'
 import Cursor from './components/Cursor'
+import TapRipple from './components/TapRipple'
 import Hero from './sections/Hero'
 import Record from './sections/Record'
 import Statement from './sections/Statement'
@@ -51,6 +52,7 @@ export default function App() {
       </main>
       <Footer />
       <Cursor />
+      <TapRipple />
       <div className="grain" aria-hidden="true" />
     </>
   )

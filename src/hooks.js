@@ -65,8 +65,9 @@ export function useNavState() {
   return { ...state, active }
 }
 
-// Statement: light each word as the pinned section scrolls. If the browser
-// cannot pin, or the visitor asked for less motion, everything is lit.
+// Statement: on desktop the pinned section lights each word as it scrolls.
+// On mobile the statement is static, so the words light in sequence when it
+// enters. Reduced motion lights everything at once.
 export function useWordFill(pinRef, wordsRef) {
   const litCount = useRef(-1)
 
@@ -78,16 +79,14 @@ export function useWordFill(pinRef, wordsRef) {
     const nodes = Array.from(words.querySelectorAll('.word'))
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
+    let mobileTimer = 0
+    let mobileObserver = null
 
     const lightAll = () => nodes.forEach((n) => n.classList.add('lit'))
 
     const read = () => {
       frame = 0
-      if (reduce.matches || window.innerWidth < 1024) {
-        lightAll()
-        litCount.current = nodes.length
-        return
-      }
+      if (reduce.matches) return
 
       const rect = pin.getBoundingClientRect()
       const travel = rect.height - window.innerHeight
@@ -104,14 +103,47 @@ export function useWordFill(pinRef, wordsRef) {
       if (!frame) frame = requestAnimationFrame(read)
     }
 
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll, { passive: true })
-    read()
+    const lightSequence = () => {
+      nodes.forEach((n) => n.classList.remove('lit'))
+      litCount.current = 0
+      let index = 0
+      mobileTimer = window.setInterval(() => {
+        if (index >= nodes.length) {
+          window.clearInterval(mobileTimer)
+          mobileTimer = 0
+          return
+        }
+        nodes[index].classList.add('lit')
+        index += 1
+        litCount.current = index
+      }, 70)
+    }
+
+    if (reduce.matches) {
+      lightAll()
+    } else if (window.innerWidth < 1024) {
+      if (typeof IntersectionObserver === 'undefined') {
+        lightAll()
+      } else {
+        mobileObserver = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return
+          lightSequence()
+          mobileObserver.disconnect()
+        }, { threshold: 0.35 })
+        mobileObserver.observe(words)
+      }
+    } else {
+      window.addEventListener('scroll', onScroll, { passive: true })
+      window.addEventListener('resize', onScroll, { passive: true })
+      read()
+    }
 
     return () => {
       if (frame) cancelAnimationFrame(frame)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      if (mobileObserver) mobileObserver.disconnect()
+      if (mobileTimer) clearInterval(mobileTimer)
     }
   }, [pinRef, wordsRef])
 }
