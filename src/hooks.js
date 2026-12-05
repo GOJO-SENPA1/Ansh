@@ -1,73 +1,117 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-// Reveal element when it scrolls into view (adds .in)
-export function useReveal(options = {}) {
-  const ref = useRef(null)
-  const [shown, setShown] = useState(false)
+// Nav: border on scroll, hide on scroll down, progress line.
+export function useNavState() {
+  const [state, setState] = useState({ scrolled: false, hidden: false, progress: 0 })
+  const [active, setActive] = useState('')
+
   useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true)
-          io.disconnect()
+    let lastY = window.scrollY
+    let frame = 0
+
+    const read = () => {
+      frame = 0
+      const y = window.scrollY
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const progress = max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0
+      const down = y > lastY + 4
+      const up = y < lastY - 4
+
+      setState((prev) => {
+        const hidden = y < 120 ? false : down ? true : up ? false : prev.hidden
+        if (prev.scrolled === (y > 8) && prev.hidden === hidden && Math.abs(prev.progress - progress) < 0.5) {
+          return prev
         }
-      },
-      { threshold: 0.15, rootMargin: '0px 0px -8% 0px', ...options }
-    )
-    io.observe(el)
-    return () => io.disconnect()
+        return { scrolled: y > 8, hidden, progress }
+      })
+
+      lastY = y
+    }
+
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(read)
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    read()
+
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [])
-  return [ref, shown]
-}
-
-// Cycle through an array of strings, typing then deleting each.
-export function useRotatingTyper(items, { type = 45, del = 22, hold = 1600 } = {}) {
-  const [text, setText] = useState('')
-  const [i, setI] = useState(0)
-  const [phase, setPhase] = useState('typing')
 
   useEffect(() => {
-    const current = items[i % items.length]
-    let t
-    if (phase === 'typing') {
-      if (text.length < current.length) {
-        t = setTimeout(() => setText(current.slice(0, text.length + 1)), type)
-      } else {
-        t = setTimeout(() => setPhase('deleting'), hold)
-      }
-    } else if (phase === 'deleting') {
-      if (text.length > 0) {
-        t = setTimeout(() => setText(current.slice(0, text.length - 1)), del)
-      } else {
-        setI((v) => v + 1)
-        setPhase('typing')
-      }
-    }
-    return () => clearTimeout(t)
-  }, [text, phase, i, items, type, del, hold])
+    const ids = ['record', 'method', 'advisories', 'writing']
+    const sections = ids.map((id) => document.getElementById(id)).filter(Boolean)
+    if (!sections.length || typeof IntersectionObserver === 'undefined') return
 
-  return text
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        setActive(visible[0]?.target.id || '')
+      },
+      { rootMargin: '-40% 0px -50% 0px', threshold: [0, 0.25, 0.5, 1] },
+    )
+
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [])
+
+  return { ...state, active }
 }
 
-// Count up to a target number once visible.
-export function useCountUp(target, run, duration = 1400) {
-  const [val, setVal] = useState(0)
-  const started = useRef(false)
+// Statement: light each word as the pinned section scrolls. If the browser
+// cannot pin, or the visitor asked for less motion, everything is lit.
+export function useWordFill(pinRef, wordsRef) {
+  const litCount = useRef(-1)
+
   useEffect(() => {
-    if (!run || started.current) return
-    started.current = true
-    const start = performance.now()
-    let raf
-    const tick = (now) => {
-      const p = Math.min((now - start) / duration, 1)
-      const eased = 1 - Math.pow(1 - p, 3)
-      setVal(Math.round(target * eased))
-      if (p < 1) raf = requestAnimationFrame(tick)
+    const pin = pinRef.current
+    const words = wordsRef.current
+    if (!pin || !words) return
+
+    const nodes = Array.from(words.querySelectorAll('.word'))
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+
+    const lightAll = () => nodes.forEach((n) => n.classList.add('lit'))
+
+    const read = () => {
+      frame = 0
+      if (reduce.matches || window.innerWidth < 1024) {
+        lightAll()
+        litCount.current = nodes.length
+        return
+      }
+
+      const rect = pin.getBoundingClientRect()
+      const travel = rect.height - window.innerHeight
+      const progress = travel > 0 ? Math.min(1, Math.max(0, -rect.top / travel)) : 0
+      const eased = Math.min(1, progress / 0.88)
+      const count = Math.min(nodes.length, Math.floor(eased * nodes.length))
+
+      if (count === litCount.current) return
+      nodes.forEach((n, i) => n.classList.toggle('lit', i < count))
+      litCount.current = count
     }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [run, target, duration])
-  return val
+
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(read)
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    read()
+
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [pinRef, wordsRef])
 }

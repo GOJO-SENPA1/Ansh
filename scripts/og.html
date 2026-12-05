@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; }
+  body {
+    background: #F4F1E8;
+    color: #171512;
+    font-family: 'Geist', system-ui, sans-serif;
+    padding: 34px;
+  }
+  .frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 2px solid #171512;
+    padding: 34px 38px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: ui-monospace, monospace;
+    font-size: 17px;
+    letter-spacing: 0.04em;
+    color: #37332B;
+    border-bottom: 1px solid #171512;
+    padding-bottom: 16px;
+  }
+  .top b { color: #C23A22; font-weight: 500; }
+  .name {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 500;
+    font-size: 154px;
+    line-height: 0.84;
+    letter-spacing: -0.045em;
+    font-optical-sizing: auto;
+  }
+  .name em { font-style: normal; color: #C23A22; }
+  .claim {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 40px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    max-width: 22ch;
+  }
+  .bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-top: 1px solid #171512;
+    padding-top: 14px;
+    font-size: 19px;
+    color: #37332B;
+  }
+  .bottom b { font-weight: 500; color: #171512; }
+  .corner {
+    position: absolute;
+    right: -70px;
+    top: 120px;
+    width: 220px;
+    height: 220px;
+    border: 2px solid #C23A22;
+    transform: rotate(45deg);
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="corner" aria-hidden="true"></div>
+    <div class="top">
+      <span>CASE FILE / 2026</span>
+      <b>$5K+ BOUNTIES · 27 FINDINGS · 1 PUBLISHED GHSA</b>
+    </div>
+    <div class="name">ANSH<br><em>BOHARA</em></div>
+    <div class="claim">I break the trust between services.</div>
+    <div class="bottom">
+      <span><b>Security researcher</b> · bug-bounty hunter</span>
+      <span>authentication · access control · server-side trust</span>
+    </div>
+  </div>
+</body>
+</html>

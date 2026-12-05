@@ -1,39 +1,29 @@
-import { useState } from 'react'
-import Boot from './components/Boot'
-import Effects from './components/Effects'
 import Nav from './components/Nav'
 import Hero from './sections/Hero'
-import About from './sections/About'
-import Findings from './sections/Findings'
-import Disclosures from './sections/Disclosures'
-import Arsenal from './sections/Arsenal'
-import Writeups from './sections/Writeups'
-import Terminal from './components/Terminal'
-import Contact from './sections/Contact'
+import Record from './sections/Record'
+import Statement from './sections/Statement'
+import Focus from './sections/Focus'
+import Advisories from './sections/Advisories'
+import Technical from './sections/Technical'
+import Writing from './sections/Writing'
+import Contact, { Footer } from './sections/Contact'
 
 export default function App() {
-  const [booted, setBooted] = useState(false)
-
   return (
     <>
-      {!booted && <Boot onDone={() => setBooted(true)} />}
-      <Effects />
-
-      {booted && (
-        <>
-          <Nav />
-          <main>
-            <Hero />
-            <About />
-            <Findings />
-            <Disclosures />
-            <Arsenal />
-            <Writeups />
-            <Terminal />
-            <Contact />
-          </main>
-        </>
-      )}
+      <a className="skip" href="#main">Skip to content</a>
+      <Nav />
+      <main id="main" tabIndex={-1}>
+        <Hero />
+        <Record />
+        <Statement />
+        <Focus />
+        <Advisories />
+        <Technical />
+        <Writing />
+        <Contact />
+      </main>
+      <Footer />
     </>
   )
 }

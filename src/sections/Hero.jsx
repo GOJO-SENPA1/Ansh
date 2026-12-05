@@ -1,86 +1,83 @@
-import { useRef } from 'react'
-import { motion } from 'framer-motion'
-import { identity, metrics } from '../data/content'
-import { useRotatingTyper, useCountUp, useReveal } from '../hooks'
-import Scramble from '../components/Scramble'
+import { identity, stats, findings } from '../data/content'
 
-function Metric({ value, label, sub, run }) {
-  const n = useCountUp(value, run)
-  return (
-    <div className="metric">
-      <div className="metric-val">{n}</div>
-      <div className="metric-label">{label}</div>
-      <div className="metric-sub">{sub}</div>
-    </div>
-  )
-}
-
-// button that leans slightly toward the cursor
-function Magnetic({ className, href, children }) {
-  const ref = useRef(null)
-  const onMove = (e) => {
-    const el = ref.current
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    el.style.transform = `translate(${(e.clientX - (r.left + r.width / 2)) * 0.22}px, ${(e.clientY - (r.top + r.height / 2)) * 0.32}px)`
-  }
-  const reset = () => { if (ref.current) ref.current.style.transform = '' }
-  return (
-    <a ref={ref} href={href} className={className} onMouseMove={onMove} onMouseLeave={reset}>
-      {children}
-    </a>
-  )
-}
-
-const fade = {
-  hidden: { opacity: 0, y: 22 },
-  show: (i) => ({ opacity: 1, y: 0, transition: { delay: 0.15 + i * 0.11, duration: 0.65, ease: [0.2, 0.7, 0.2, 1] } }),
-}
+const PICKS = ['01', '05', '02']
 
 export default function Hero() {
-  const typed = useRotatingTyper(identity.taglines)
-  const [statRef, statShown] = useReveal()
-  const heroRef = useRef(null)
-
-  const onMove = (e) => {
-    const el = heroRef.current
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    el.style.setProperty('--mx', `${e.clientX - r.left}px`)
-    el.style.setProperty('--my', `${e.clientY - r.top}px`)
-  }
+  const picks = PICKS
+    .map((id) => ({ id, finding: findings.find((f) => f.id === id) }))
+    .filter((p) => p.finding)
 
   return (
-    <header className="hero" id="top" ref={heroRef} onMouseMove={onMove}>
-      <div className="hero-spot" />
-      <div className="wrap hero-inner">
-        <motion.div className="hero-status" custom={0} variants={fade} initial="hidden" animate="show">
-          <span className="dot" /> {identity.availability}
-        </motion.div>
+    <header className="hero" id="top">
+      <div className="wrap">
+        <div className="hero-meta">
+          <span>Security researcher</span>
+          <span className="dot" aria-hidden="true">/</span>
+          <span>Bug-bounty hunter</span>
+          <span className="dot" aria-hidden="true">/</span>
+          <span>{identity.location}</span>
+          <span className="dot" aria-hidden="true">/</span>
+          <span>{identity.started}</span>
+          <span className="open">Open to work</span>
+        </div>
 
-        <motion.h1 className="hero-name" custom={1} variants={fade} initial="hidden" animate="show">
-          <span className="glitch" data-text={identity.name}>
-            <Scramble text={identity.name} go />
-          </span>
-        </motion.h1>
+        <h1 className="h1 hero-title">
+          I break the trust{' '}
+          <br />
+          between <span className="cut">services</span>.
+        </h1>
 
-        <motion.div className="hero-role" custom={2} variants={fade} initial="hidden" animate="show">
-          {identity.role.split(' · ').map((p, i) => (
-            <span key={p}>{i > 0 && <span className="sep">/</span>}{p}</span>
-          ))}
-        </motion.div>
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <p className="hero-sub">
+              Authentication, access control, and server-side trust. I find the missing check,
+              prove it with two accounts, and report only what an attacker can do with it.
+            </p>
 
-        <motion.div className="hero-typed" custom={3} variants={fade} initial="hidden" animate="show">
-          <span className="gt">{'>'}</span><span>{typed}</span><span className="cur" />
-        </motion.div>
+            <div className="hero-actions">
+              <a className="btn" href="#record">Read the record</a>
+              <a className="hero-link" href="#advisories">Public advisories</a>
+            </div>
+          </div>
 
-        <motion.div className="hero-actions" custom={4} variants={fade} initial="hidden" animate="show">
-          <Magnetic href="#findings" className="btn gold">view findings ↓</Magnetic>
-          <Magnetic href="#contact" className="btn">get in touch</Magnetic>
-        </motion.div>
+          <aside className="ledger" aria-label="Selected cases">
+            <div className="ledger-head">
+              <span>Case file / 2026</span>
+              <b>{findings.length} findings</b>
+            </div>
 
-        <div className="hero-metrics" ref={statRef}>
-          {metrics.map((m) => <Metric key={m.label} {...m} run={statShown} />)}
+            {picks.map((pick) => (
+              <a className="ledger-row" key={pick.id} href={`#case-${pick.id}`}>
+                <span className="ledger-idx">{pick.id}</span>
+                <span className="ledger-title">{pick.finding.title}</span>
+              </a>
+            ))}
+
+            <div className="ledger-foot">
+              <span>{findings.length} findings, titles only</span>
+              <a href="#record">Open the record</a>
+            </div>
+            <div className="ledger-note">
+              Published advisory:{' '}
+              <a
+                href="https://github.com/sidclawhq/mcp-guard/security/advisories/GHSA-3wv6-xgp3-3g62"
+                target="_blank"
+                rel="noreferrer"
+              >
+                GHSA-3wv6-xgp3-3g62
+              </a>
+            </div>
+          </aside>
+
+          <div className="hero-stats">
+            {stats.map((stat) => (
+              <div className="stat" key={stat.label}>
+                <b>{stat.value}</b>
+                <span>{stat.label}</span>
+                <small>{stat.sub}</small>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </header>

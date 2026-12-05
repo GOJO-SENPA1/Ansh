@@ -1,72 +1,128 @@
-import { useState } from 'react'
-import { social, identity } from '../data/content'
-import { useReveal } from '../hooks'
+import { useEffect, useRef, useState } from 'react'
+import { social } from '../data/content'
 
-const EMAIL = social.find((s) => s.label === 'email')?.handle || ''
-const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent('Reaching out — saw your portfolio')}`
+const EMAIL = 'anshbohara10@proton.me'
+const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent('Reaching out')}`
 
 export default function Contact() {
-  const [ref, shown] = useReveal()
-  const [copied, setCopied] = useState(false)
+  const [copyState, setCopyState] = useState('idle')
+  const timer = useRef(null)
+
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(EMAIL)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1600)
-    } catch { /* clipboard blocked */ }
+      setCopyState('copied')
+    } catch {
+      setCopyState('error')
+    }
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setCopyState('idle'), 5000)
   }
 
-  const rows = social.filter((s) => s.label !== 'email')
-
   return (
-    <section id="contact" className="wrap">
-      <div ref={ref} className={`reveal ${shown ? 'in' : ''}`}>
-        <div className="eyebrow"><span className="idx">07</span> <span className="txt">contact</span> — open a channel</div>
-
-        <h2 className="contact-head">let&apos;s build<br />something <span className="acc">secure.</span></h2>
+    <section className="contact" id="contact">
+      <div className="wrap">
+        <p className="kicker"><b>06</b> Contact</p>
+        <h2 style={{ marginTop: 'var(--s-4)' }}>
+          Let’s find what’s <span className="cut">missing</span>.
+        </h2>
         <p className="contact-sub">
-          Hiring, a research collaboration, a private program invite, or just want to compare notes on an auth
-          bypass — I read everything. Fastest routes below.
+          Hiring, a research collaboration, a private program invite, or a good argument
+          about an auth flow. I read everything. Based in Nepal, working remote.
         </p>
 
-        <div className="contact-grid">
-          <div className="social-list">
-            {rows.map((s) => (
-              <a className="social-row" href={s.href} key={s.label} target="_blank" rel="noreferrer">
-                <span className="social-label">{s.label}</span>
-                <span className="social-handle">{s.handle}</span>
-                <span className="social-go">open ↗</span>
-              </a>
-            ))}
-            <div className="social-row mail-wrap">
-              <span className="social-label">email</span>
-              <span className="social-handle">{EMAIL}</span>
-              <button className="copy-btn" onClick={copy}>{copied ? 'copied ✓' : 'copy'}</button>
-            </div>
-          </div>
+        <div className="contact-actions">
+          <a className="btn btn-paper" href={MAILTO}>Email me</a>
+          <button className="btn btn-outline-paper" type="button" onClick={copy}>
+            {copyState === 'copied' ? 'Copied' : copyState === 'error' ? 'Copy failed' : 'Copy email'}
+          </button>
+          <span className="sr-only" role="status">
+            {copyState === 'copied'
+              ? 'Email copied to clipboard'
+              : copyState === 'error'
+                ? 'Copy failed. Email anshbohara10@proton.me.'
+                : ''}
+          </span>
+        </div>
 
-          <aside className="term contact-card">
-            <div className="term-bar">
-              <span className="term-dot r" /><span className="term-dot y" /><span className="term-dot g" />
-              <span className="term-title">~/ <b>reach.sh</b></span>
-            </div>
-            <div className="term-body">
-              <div><span className="k">status</span>  <span className="v">{identity.availability}</span></div>
-              <div><span className="k">timezone</span> flexible · async-friendly</div>
-              <div><span className="k">reply</span>   usually within a day</div>
-              <div className="contact-cta">
-                <a className="btn gold" href={MAILTO}>email me →</a>
-                <a className="btn" href={social.find((s) => s.label === 'github')?.href} target="_blank" rel="noreferrer">github</a>
-              </div>
-            </div>
-          </aside>
+        <nav className="social" aria-label="Profiles">
+          {social.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              {...(item.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
+            >
+              {item.label}
+              <span>{item.handle}</span>
+            </a>
+          ))}
+        </nav>
+      </div>
+    </section>
+  )
+}
+
+export function Footer() {
+  const markRef = useRef(null)
+
+  useEffect(() => {
+    const mark = markRef.current
+    const parent = mark?.parentElement
+    if (!mark || !parent) return
+
+    let lastWidth = 0
+    const fit = (force = false) => {
+      const width = parent.clientWidth
+      if (!force && width === lastWidth) return
+      lastWidth = width
+
+      let size = 100
+      for (let i = 0; i < 6; i += 1) {
+        mark.style.fontSize = `${size}px`
+        const measured = mark.getBoundingClientRect().width
+        if (!measured) return
+        const next = size * (width / measured)
+        if (Math.abs(next - size) < 0.5) {
+          size = next
+          break
+        }
+        size = next
+      }
+      mark.style.fontSize = `${Math.max(24, size)}px`
+    }
+
+    fit(true)
+    if (document.fonts?.ready) document.fonts.ready.then(() => fit(true))
+
+    const onResize = () => fit()
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null
+    observer?.observe(parent)
+    window.addEventListener('resize', onResize)
+
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', onResize)
+    }
+  }, [])
+
+  return (
+    <footer className="footer">
+      <div className="wrap">
+        <p className="footer-mark"><span ref={markRef}>ANSH <em>BOHARA</em></span></p>
+        <div className="footer-bottom">
+          <span>© 2026 Ansh Bohara</span>
+          <span>React and Vite. No trackers, no cookies.</span>
+          <span>
+            <a href="https://github.com/GOJO-SENPA1" target="_blank" rel="noreferrer">GitHub</a>
+            {' · '}
+            <a href="https://medium.com/@anshbohra10" target="_blank" rel="noreferrer">Medium</a>
+            {' · '}
+            <a href="#top">Back to top</a>
+          </span>
         </div>
       </div>
-
-      <footer className="footer">
-        <b>{'<'}/{'>'}</b> designed &amp; built by {identity.fullName} · React + Vite · no trackers, no cookies · {new Date().getFullYear()}
-      </footer>
-    </section>
+    </footer>
   )
 }

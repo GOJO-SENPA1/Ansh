@@ -1,8 +1,8 @@
-# ansh — portfolio
+# ansh / case file
 
-Personal site for a security researcher / bug-bounty hunter. An "operator's console"
-aesthetic — refined dark, terminal DNA, threat-intel restraint. React + Vite, zero backend,
-no trackers.
+Personal site for Ansh Bohara, security researcher and bug-bounty hunter.
+Bone paper, ink, one vermilion accent. Fraunces for display, Geist for text.
+No boot screen, no terminal, no particles, no custom cursor.
 
 ## Run it
 
@@ -14,44 +14,77 @@ npm run dev        # http://localhost:5173
 ## Build for production
 
 ```bash
-npm run build      # static site → ./dist
-npm run preview    # preview the production build
+npm run build      # client + SSR + prerender -> ./dist
+npm run preview
 ```
 
-Deploys to Netlify from `main` (`netlify.toml`, publish `dist/`). Security headers + CSP
-are set there. Any static host works (the build is fully self-contained bar Google Fonts).
+Deploys to Netlify from `main` (`netlify.toml`, publish `dist/`). Security
+headers and the CSP are set there and were tested against the production
+build. Any static host works. The build is self-contained apart from Google
+Fonts.
 
-## Make it yours
+## Content
 
-**Everything you edit lives in one file:** `src/data/content.js`
-- `identity` — name, handle, role, focus, taglines, availability
-- `metrics` — the four headline numbers in the hero (keep them true)
-- `about` / `approach` — first-person bio + how-I-work rail
-- `findings` — validated bugs (`impact` = the money sentence, `detail` = mechanism/proof;
-  private targets stay `[ REDACTED ]` by class — respect disclosure rules)
-- `disclosures` — public open-source advisories (GHSA IDs, CVSS, CWE)
-- `capabilities` — vuln-class breakdown; bar width is the real finding count, not a vibe
-- `tools` — daily toolchain
-- `writeups` — published research (`status: 'live' | 'draft'`)
-- `social` — links (github, linkedin, medium, twitter, email)
+Everything you edit lives in `src/data/content.js`.
 
-**Colors / fonts:** the `:root` block at the top of `src/index.css`. Type is
-Chakra Petch (display) + JetBrains Mono (mono) + Familjen Grotesk (body).
+- `identity`: name, role, location, availability
+- `stats`: the four headline numbers. The bounty figure is an aggregate
+  (`$5k+`), with no count of paid bounties.
+- `findings`: 27 entries with `id` and `title` only. Impact details, targets,
+  severities, statuses, and per-program outcomes are deliberately not in this
+  repository; they stay in the private records.
+- `current`: in-flight surfaces and platforms, with names withheld
+- `disclosures`: the published public advisory (ID, package, title, link)
+- `capabilities`: aggregate class counts for the technical bars
+- `tools`, `platforms`, `method`, `about`
+- `writeups`: date, title, link. Titles are stripped of bounty amounts.
+- `social`
+
+To add a finding, copy an entry and give it the next `id` and a title. Keep
+impact details, targets, severities, statuses, and rewards out of this file.
+The capability bars are aggregate counts; adjust them by hand if the mix
+changes.
+
+Public open-source advisories are named because they are published. Private
+program results are not.
+
+## Design system
+
+`src/index.css` holds every token: paper and ink surfaces, one accent, the 4px spacing scale, the type scale, and the component
+styles. Sharp edges, 1px rules, no shadows except the native focus ring.
+
+The record is a titles-only index. The only scroll moment is the statement
+section: words fill as the pinned section scrolls. It falls back to a static,
+fully lit sentence on screens under 1024px and under `prefers-reduced-motion`.
+The header hides on scroll down and returns on scroll up.
+
+## OG image
+
+`scripts/og.html` is the 1200x630 share card. Render it with a headless
+browser:
+
+```bash
+chromium --headless --screenshot=public/og.png --window-size=1200,630 \
+  file://$PWD/scripts/og.html
+```
+
+The page's `og:url` and `og:image` are host-relative right now. Set the
+absolute host in `index.html` after the first deploy, or link previews will
+not resolve the image.
 
 ## Structure
 
 ```
+index.html            meta, fonts, JSON-LD
 src/
-  data/content.js     ← edit this (single source of truth)
-  App.jsx             ← composition
-  index.css           ← design system + all component styles
-  hooks.js            ← reveal / typewriter / count-up
-  components/         ← Boot, Effects, Nav, Terminal, Scramble
-  sections/           ← Hero, About, Findings, Disclosures, Arsenal(=capabilities),
-                        Writeups, Contact
+  data/content.js     the only content file
+  index.css           design tokens and every component
+  hooks.js            nav state + statement word fill
+  lib.js              date formatting
+  components/Nav.jsx
+  sections/           Hero, Record, Statement, Focus, Advisories,
+                      Technical, Writing, Contact
+public/               favicon.svg, og.png
+scripts/og.html       share-card source
+netlify.toml          CSP, headers, single-page fallback
 ```
-
-## Notes
-- Boot plays once per session (sessionStorage), skippable with **Esc**.
-- Respects `prefers-reduced-motion`; the interactive shell is keyboard-navigable.
-- No custom cursor, no matrix takeover — motion is intentional and quiet.

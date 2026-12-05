@@ -7,10 +7,10 @@
   NODE_VERSION = "20"
 
 # ── Security headers (defense-in-depth) ────────────────────────────────────
-# Static SPA: no backend, no DB, no inline scripts. CSP locks script execution
-# to our own bundle so even a future code regression can't run injected JS.
-# style-src needs 'unsafe-inline' because React/framer-motion set inline
-# style="" attributes at runtime; script-src stays strict 'self'.
+# Static site: prerendered at build, hydrated in the browser. No backend, no
+# database. CSP locks script execution to our own bundle so even a future code
+# regression cannot run injected JS. style-src needs 'unsafe-inline' because
+# React sets inline style attributes at runtime; script-src stays 'self'.
 [[headers]]
   for = "/*"
   [headers.values]

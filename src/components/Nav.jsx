@@ -1,32 +1,103 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useNavState } from '../hooks'
 
 const LINKS = [
-  { id: 'approach', n: '01' },
-  { id: 'findings', n: '02' },
-  { id: 'disclosures', n: '03' },
-  { id: 'capabilities', n: '04' },
-  { id: 'writeups', n: '05' },
+  { id: 'record', label: 'Record' },
+  { id: 'method', label: 'Method' },
+  { id: 'advisories', label: 'Advisories' },
+  { id: 'writing', label: 'Writing' },
 ]
 
+const MAIL = 'mailto:anshbohara10@proton.me?subject=Reaching%20out'
+
 export default function Nav() {
-  const [scrolled, setScrolled] = useState(false)
+  const { scrolled, hidden, progress, active } = useNavState()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef(null)
+  const navRef = useRef(null)
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    if (!menuOpen) return
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      menuButton.current?.focus()
+    }
+    const onOutside = (event) => {
+      if (!navRef.current?.contains(event.target)) setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    document.addEventListener('click', onOutside)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('click', onOutside)
+    }
+  }, [menuOpen])
 
   return (
-    <nav className={`nav ${scrolled ? 'scrolled' : ''}`}>
-      <a href="#top" className="nav-brand">ansh<b>.</b><span className="cur">_</span></a>
-      <div className="nav-links">
-        {LINKS.map((l) => (
-          <a key={l.id} href={`#${l.id}`} className="nav-link">
-            <span className="n">{l.n}</span> {l.id}
-          </a>
-        ))}
-        <a href="#contact" className="nav-cta">get in touch</a>
+    <nav
+      ref={navRef}
+      className={`nav ${scrolled ? 'scrolled' : ''} ${hidden && !menuOpen ? 'hidden' : ''}`}
+      aria-label="Primary"
+    >
+      <div className="wrap nav-inner">
+        <a className="brand" href="#top" onClick={() => setMenuOpen(false)}>
+          Ansh Bohara<em>.</em>
+        </a>
+
+        <div className="nav-links">
+          {LINKS.map((link) => (
+            <a
+              key={link.id}
+              className={`nav-link ${active === link.id ? 'active' : ''}`}
+              href={`#${link.id}`}
+              aria-current={active === link.id ? 'location' : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
+          <a className="nav-cta" href={MAIL}>Email me</a>
+        </div>
+
+        <div className="nav-mobile">
+          <a className="nav-mobile-mail" href={MAIL} onClick={() => setMenuOpen(false)}>Email</a>
+          <button
+            ref={menuButton}
+            type="button"
+            className="nav-menu-btn"
+            aria-expanded={menuOpen}
+            aria-controls="nav-sheet"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
+        </div>
       </div>
+
+      <div className="nav-sheet" id="nav-sheet" hidden={!menuOpen}>
+        <div className="wrap">
+            {LINKS.map((link) => (
+              <a
+                key={link.id}
+                className={`nav-sheet-link ${active === link.id ? 'active' : ''}`}
+                href={`#${link.id}`}
+                aria-current={active === link.id ? 'location' : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
+                {link.label}
+              </a>
+            ))}
+          <a className="nav-sheet-link" href={MAIL} onClick={() => setMenuOpen(false)}>
+            Email me
+          </a>
+        </div>
+      </div>
+
+      <span
+        className="nav-progress"
+        style={{ '--progress': `${progress}%` }}
+        aria-hidden="true"
+      />
     </nav>
   )
 }
