@@ -11,7 +11,7 @@ export default function Focus() {
 
         <div className="focus-grid">
           <div className="about">
-            {about.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            {about.map((paragraph, i) => <p key={paragraph} style={{ '--i': i }}>{paragraph}</p>)}
             <div className="about-meta">
               <span>{platforms.slice(0, 4).join(' · ')}</span>
               <span>{identity.location}</span>
@@ -20,8 +20,8 @@ export default function Focus() {
           </div>
 
           <div className="method">
-            {method.map((step) => (
-              <div className="method-row" key={step.k}>
+            {method.map((step, i) => (
+              <div className="method-row" key={step.k} style={{ '--i': i }}>
                 <span className="method-k">{step.k}</span>
                 <div>
                   <h3 className="method-t">{step.title}</h3>

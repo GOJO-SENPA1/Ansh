@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { social } from '../data/content'
+import Halftone from '../components/Halftone'
+import Magnetic from '../components/Magnetic'
 
 const EMAIL = 'anshbohara10@proton.me'
 const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent('Reaching out')}`
@@ -23,6 +25,7 @@ export default function Contact() {
 
   return (
     <section className="contact" id="contact">
+      <Halftone tone="dark" className="contact-halftone" />
       <div className="wrap">
         <p className="kicker"><b>06</b> Contact</p>
         <h2 style={{ marginTop: 'var(--s-4)' }}>
@@ -34,10 +37,10 @@ export default function Contact() {
         </p>
 
         <div className="contact-actions">
-          <a className="btn btn-paper" href={MAILTO}>Email me</a>
-          <button className="btn btn-outline-paper" type="button" onClick={copy}>
+          <Magnetic as="a" className="btn btn-paper" href={MAILTO}>Email me</Magnetic>
+          <Magnetic as="button" className="btn btn-outline-paper" type="button" onClick={copy}>
             {copyState === 'copied' ? 'Copied' : copyState === 'error' ? 'Copy failed' : 'Copy email'}
-          </button>
+          </Magnetic>
           <span className="sr-only" role="status">
             {copyState === 'copied'
               ? 'Email copied to clipboard'

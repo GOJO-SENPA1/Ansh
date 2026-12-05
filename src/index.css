@@ -845,6 +845,232 @@ html:not(.js) .word { color: var(--ink); }
   .statement-pin { height: auto; }
   .statement-sticky { position: static; height: auto; padding: var(--section) 0; }
   .statement-text { max-width: 24ch; }
+
+  html.js .section .kicker,
+  html.js .section .h2,
+  html.js .section .lede,
+  html.js .contact .kicker,
+  html.js .contact h2,
+  html.js .contact .contact-sub,
+  html.js .contact .contact-actions,
+  html.js .contact .social,
+  html.js .section .case-row,
+  html.js .section .method-row,
+  html.js .section .adv,
+  html.js .section .cur-row,
+  html.js .section .write-row,
+  html.js .section .cap-row,
+  html.js .section .about p {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html.js .section:not(.in) .cap-fill { transform: scaleX(1); }
+  html.js .section .cap-fill { transition: none; }
+  .marquee-track { animation: none; }
+  .ledger, .btn, .nav-cta, .hero-link { transition: none; }
+}
+
+
+/* ── effects ──────────────────────────────────────────────────────────── */
+
+.hero { position: relative; overflow: clip; }
+.hero .wrap { position: relative; z-index: 1; }
+.contact { position: relative; overflow: hidden; }
+.contact .wrap { position: relative; z-index: 1; }
+
+.halftone {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hero-halftone, .contact-halftone { z-index: 0; }
+
+.ledger { transition: transform 250ms ease-out; will-change: transform; }
+
+.btn, .nav-cta, .hero-link {
+  transition: transform 180ms ease-out, background-color 180ms ease-out,
+    border-color 180ms ease-out, color 180ms ease-out;
+}
+
+/* grain */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* cursor ring */
+.cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+.cursor-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 180ms ease-out, border-color 180ms ease-out, border-width 180ms ease-out;
+  will-change: transform;
+}
+.cursor-ring.is-visible { opacity: 0.85; }
+.cursor-ring.is-active { border-width: 2px; }
+.cursor-ring.is-down { opacity: 1; }
+.cursor-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+  will-change: transform;
+}
+.cursor-dot.is-visible { opacity: 1; }
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor { display: none; }
+}
+
+/* marquee */
+.marquee {
+  border-top: 1px solid var(--rule);
+  overflow: hidden;
+  background: var(--paper);
+  padding: var(--s-4) 0;
+  user-select: none;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee 34s linear infinite;
+}
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-6);
+  padding: 0 var(--s-6);
+  font-family: var(--f-display);
+  font-size: clamp(1.4rem, 2.4vw, 2.1rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.marquee-item i {
+  font-style: normal;
+  font-family: var(--f-sans);
+  font-size: 0.55em;
+  color: var(--accent);
+}
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* scroll reveals */
+html.js .section .kicker,
+html.js .section .h2,
+html.js .section .lede,
+html.js .contact .kicker,
+html.js .contact h2,
+html.js .contact .contact-sub,
+html.js .contact .contact-actions,
+html.js .contact .social {
+  transition: opacity 800ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 800ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html.js .section:not(.in) .kicker,
+html.js .section:not(.in) .h2,
+html.js .section:not(.in) .lede,
+html.js .contact:not(.in) .kicker,
+html.js .contact:not(.in) h2,
+html.js .contact:not(.in) .contact-sub,
+html.js .contact:not(.in) .contact-actions,
+html.js .contact:not(.in) .social {
+  opacity: 0;
+  transform: translateY(18px);
+}
+html.js .section.in .kicker,
+html.js .section.in .h2,
+html.js .section.in .lede,
+html.js .contact.in .kicker,
+html.js .contact.in h2,
+html.js .contact.in .contact-sub,
+html.js .contact.in .contact-actions,
+html.js .contact.in .social {
+  opacity: 1;
+  transform: none;
+}
+html.js .section .h2 { transition-delay: 60ms; }
+html.js .section .lede { transition-delay: 120ms; }
+html.js .contact h2 { transition-delay: 60ms; }
+html.js .contact .contact-sub { transition-delay: 120ms; }
+html.js .contact .contact-actions { transition-delay: 180ms; }
+html.js .contact .social { transition-delay: 240ms; }
+
+html.js .section .case-row,
+html.js .section .method-row,
+html.js .section .adv,
+html.js .section .cur-row,
+html.js .section .write-row,
+html.js .section .cap-row,
+html.js .section .about p {
+  transition: opacity 650ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 30ms + 100ms);
+}
+html.js .section:not(.in) .case-row,
+html.js .section:not(.in) .method-row,
+html.js .section:not(.in) .adv,
+html.js .section:not(.in) .cur-row,
+html.js .section:not(.in) .write-row,
+html.js .section:not(.in) .cap-row,
+html.js .section:not(.in) .about p {
+  opacity: 0;
+  transform: translateY(12px);
+}
+html.js .section.in .case-row,
+html.js .section.in .method-row,
+html.js .section.in .adv,
+html.js .section.in .cur-row,
+html.js .section.in .write-row,
+html.js .section.in .cap-row,
+html.js .section.in .about p {
+  opacity: 1;
+  transform: none;
+}
+
+.cap-fill { transform-origin: left center; }
+html.js .section .cap-fill {
+  transition: transform 950ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 55ms + 150ms);
+}
+html.js .section:not(.in) .cap-fill { transform: scaleX(0); }
+
+@media (max-width: 719px) {
+  .marquee { padding: var(--s-3) 0; }
+  .marquee-item { font-size: 1.35rem; gap: var(--s-4); padding: 0 var(--s-4); }
 }
 
 /* ── responsive ───────────────────────────────────────────────────────── */
@@ -889,15 +1115,58 @@ html:not(.js) .word { color: var(--ink); }
 
 @media (max-width: 420px) {
   .hero-actions .btn { width: 100%; }
-  .case-row { grid-template-columns: 24px 50px minmax(0, 1fr) 20px; }
+  .case-row { grid-template-columns: 24px minmax(0, 1fr); }
 }
 
 /* print: the record reads like a file */
 @media print {
   .nav, .hero-actions, .contact-actions, .social { display: none !important; }
+  .grain, .cursor, .marquee, .halftone { display: none !important; }
+  html.js .section .kicker,
+  html.js .section .h2,
+  html.js .section .lede,
+  html.js .contact .kicker,
+  html.js .contact h2,
+  html.js .contact .contact-sub,
+  html.js .section .case-row,
+  html.js .section .method-row,
+  html.js .section .adv,
+  html.js .section .cur-row,
+  html.js .section .write-row,
+  html.js .section .cap-row,
+  html.js .section .about p { opacity: 1 !important; transform: none !important; }
+  html.js .section .cap-fill { transform: scaleX(1) !important; }
   body { background: #fff; color: #000; }
   .section, .hero { padding: 24px 0; border-color: #bbb; }
   .contact, .footer { background: #fff; color: #000; }
   .footer-mark { border-color: #bbb; }
   a { color: #000; text-decoration: none; }
+}
+
+/* reduced motion: show every reveal in its final state */
+@media (prefers-reduced-motion: reduce) {
+  html.js .section .kicker,
+  html.js .section .h2,
+  html.js .section .lede,
+  html.js .contact .kicker,
+  html.js .contact h2,
+  html.js .contact .contact-sub,
+  html.js .contact .contact-actions,
+  html.js .contact .social,
+  html.js .section .case-row,
+  html.js .section .method-row,
+  html.js .section .adv,
+  html.js .section .cur-row,
+  html.js .section .write-row,
+  html.js .section .cap-row,
+  html.js .section .about p {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  html.js .section:not(.in) .cap-fill { transform: scaleX(1) !important; }
+  html.js .section .cap-fill { transition: none !important; }
+  .marquee-track { animation: none !important; }
+  .cursor { display: none !important; }
+  .ledger, .btn, .nav-cta, .hero-link { transition: none !important; }
 }

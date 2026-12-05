@@ -53,10 +53,22 @@ program results are not.
 `src/index.css` holds every token: paper and ink surfaces, one accent, the 4px spacing scale, the type scale, and the component
 styles. Sharp edges, 1px rules, no shadows except the native focus ring.
 
-The record is a titles-only index. The only scroll moment is the statement
-section: words fill as the pinned section scrolls. It falls back to a static,
-fully lit sentence on screens under 1024px and under `prefers-reduced-motion`.
-The header hides on scroll down and returns on scroll up.
+The record is a titles-only index. The statement is the pinned scroll moment:
+words fill as the section scrolls, then fall back to a static, fully lit
+sentence on screens under 1024px and under `prefers-reduced-motion`. Section
+heads, record titles, and the technical bars also reveal on first view. The
+header hides on scroll down and returns on scroll up.
+
+## Motion and effects
+
+- A Canvas 2D halftone field behind the hero and the contact band. Dots grow
+  near the pointer, and the loop pauses offscreen or when the tab is hidden.
+- A fixed grain overlay, a lagging accent cursor ring, magnetic buttons, a
+  scrolling class marquee, scroll reveals, and a subtle ledger tilt.
+- Everything is progressive: no new dependencies, no WebGL, no external
+  assets. The page works without JavaScript. `prefers-reduced-motion` disables
+  the cursor, marquee, magnetic and tilt motion, and reveals, and draws the
+  halftone as a static field.
 
 ## OG image
 
@@ -81,7 +93,7 @@ src/
   index.css           design tokens and every component
   hooks.js            nav state + statement word fill
   lib.js              date formatting
-  components/Nav.jsx
+  components/          Nav, Halftone, Cursor, Magnetic, Marquee
   sections/           Hero, Record, Statement, Focus, Advisories,
                       Technical, Writing, Contact
 public/               favicon.svg, og.png

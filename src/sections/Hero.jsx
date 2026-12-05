@@ -1,14 +1,35 @@
+import { useRef } from 'react'
 import { identity, stats, findings } from '../data/content'
+import Halftone from '../components/Halftone'
+import Magnetic from '../components/Magnetic'
 
 const PICKS = ['01', '05', '02']
 
 export default function Hero() {
+  const ledgerRef = useRef(null)
+
   const picks = PICKS
     .map((id) => ({ id, finding: findings.find((f) => f.id === id) }))
     .filter((p) => p.finding)
 
+  const onLedgerMove = (event) => {
+    if (event.pointerType !== 'mouse') return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const el = ledgerRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const px = (event.clientX - rect.left) / rect.width - 0.5
+    const py = (event.clientY - rect.top) / rect.height - 0.5
+    el.style.transform = `perspective(900px) rotateX(${(-py * 4).toFixed(2)}deg) rotateY(${(px * 4).toFixed(2)}deg)`
+  }
+
+  const resetLedger = () => {
+    if (ledgerRef.current) ledgerRef.current.style.transform = ''
+  }
+
   return (
     <header className="hero" id="top">
+      <Halftone tone="light" className="hero-halftone" />
       <div className="wrap">
         <div className="hero-meta">
           <span>Security researcher</span>
@@ -35,12 +56,18 @@ export default function Hero() {
             </p>
 
             <div className="hero-actions">
-              <a className="btn" href="#record">Read the record</a>
-              <a className="hero-link" href="#advisories">Public advisories</a>
+              <Magnetic as="a" className="btn" href="#record">Read the record</Magnetic>
+              <Magnetic as="a" className="hero-link" href="#advisories">Public advisories</Magnetic>
             </div>
           </div>
 
-          <aside className="ledger" aria-label="Selected cases">
+          <aside
+            className="ledger"
+            aria-label="Selected cases"
+            ref={ledgerRef}
+            onPointerMove={onLedgerMove}
+            onPointerLeave={resetLedger}
+          >
             <div className="ledger-head">
               <span>Case file / 2026</span>
               <b>{findings.length} findings</b>

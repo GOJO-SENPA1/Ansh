@@ -11,8 +11,8 @@ export default function Advisories() {
         </p>
 
         <div className="adv-list" style={{ marginTop: 'var(--s-12)' }}>
-          {disclosures.map((item) => (
-            <article className="adv" key={item.id}>
+          {disclosures.map((item, index) => (
+            <article className="adv" key={item.id} style={{ '--i': index }}>
               <div>
                 <div className="adv-id">
                   {item.href

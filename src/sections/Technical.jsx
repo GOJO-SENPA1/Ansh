@@ -15,8 +15,8 @@ export default function Technical() {
         <div className="tech-grid" style={{ marginTop: 'var(--s-12)' }}>
           <div>
             <p className="tech-sub">Classes, aggregate counts</p>
-            {capabilities.map((item) => (
-              <div className="cap-row" key={item.key}>
+            {capabilities.map((item, i) => (
+              <div className="cap-row" key={item.key} style={{ '--i': i }}>
                 <div className="cap-top">
                   <span className="cap-label">{item.label}</span>
                   <span className="cap-count">{item.count}</span>
@@ -59,7 +59,7 @@ export default function Technical() {
           </div>
 
           {current.map((item, i) => (
-            <article className="cur-row" key={`${item.surface}-${item.platform}`} aria-labelledby={`cur-${i}`}>
+            <article className="cur-row" key={`${item.surface}-${item.platform}`} aria-labelledby={`cur-${i}`} style={{ '--i': i }}>
               <h4 className="cur-surface" id={`cur-${i}`}>{item.surface}</h4>
               <span className="cur-meta">{item.platform}</span>
             </article>

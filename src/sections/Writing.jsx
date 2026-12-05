@@ -12,10 +12,11 @@ export default function Writing() {
         </p>
 
         <div className="write-list" style={{ marginTop: 'var(--s-12)' }}>
-          {writeups.map((item) => (
+          {writeups.map((item, index) => (
             <a
               className="write-row"
               key={item.href}
+              style={{ '--i': index }}
               href={item.href}
               target="_blank"
               rel="noreferrer"

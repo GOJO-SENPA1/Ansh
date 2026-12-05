@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavState } from '../hooks'
+import Magnetic from './Magnetic'
 
 const LINKS = [
   { id: 'record', label: 'Record' },
@@ -56,7 +57,7 @@ export default function Nav() {
               {link.label}
             </a>
           ))}
-          <a className="nav-cta" href={MAIL}>Email me</a>
+          <Magnetic as="a" className="nav-cta" href={MAIL}>Email me</Magnetic>
         </div>
 
         <div className="nav-mobile">

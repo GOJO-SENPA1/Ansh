@@ -19,12 +19,13 @@ export default function Record() {
         </div>
 
         <div className="cases">
-          {findings.map((f) => (
+          {findings.map((f, index) => (
             <article
               className="case"
               id={`case-${f.id}`}
               key={f.id}
               aria-labelledby={`case-title-${f.id}`}
+              style={{ '--i': index }}
             >
               <div className="case-row">
                 <span className="case-idx">{f.id}</span>
