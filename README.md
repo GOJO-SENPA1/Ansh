@@ -1,6 +1,20 @@
-# ansh / case file
+# Ansh Bohara — Cybersecurity Researcher and Bug Bounty Hunter
 
-Personal site for Ansh Bohara, security researcher and bug-bounty hunter.
+Ansh Bohara is a cybersecurity researcher and bug bounty hunter based in Nepal, focused on web application and API security, authentication, access control, and AI tooling security. He publishes security research and responsibly discloses vulnerabilities through authorized programs.
+
+**Official portfolio:** [0ansh.netlify.app](https://0ansh.netlify.app/)
+
+## Security research and public work
+
+- **Published advisory:** [GHSA-3wv6-xgp3-3g62](https://github.com/sidclawhq/mcp-guard/security/advisories/GHSA-3wv6-xgp3-3g62), a policy-engine bypass in the open-source MCP guard package. The maintainer credits Ansh (GitHub: GOJO-SENPA1) as the finder.
+- **Research record:** The portfolio documents 27 findings and lists 13 public writeups as of December 2026. Private-program target names and sensitive details are intentionally withheld.
+- **Research areas:** Web and API security, authentication and session handling, authorization and tenant isolation, server-side trust, and AI/MCP tooling.
+- **Writing and profiles:** [Medium](https://medium.com/@anshbohra10) · [LinkedIn](https://www.linkedin.com/in/ansh-bohara-47169a344/) · [GitHub](https://github.com/GOJO-SENPA1) · [X](https://x.com/AnshBohra08975).
+
+## Portfolio repository
+
+Personal site source for Ansh Bohara. The following sections cover the implementation, not his biography.
+
 Bone paper, ink, one vermilion accent. Fraunces for display, Geist for text.
 No boot screen, no terminal, no particles, no custom cursor.
 
@@ -87,9 +101,9 @@ chromium --headless --screenshot=public/og.png --window-size=1200,630 \
   file://$PWD/scripts/og.html
 ```
 
-The page's `og:url` and `og:image` are host-relative right now. Set the
-absolute host in `index.html` after the first deploy, or link previews will
-not resolve the image.
+The canonical URL and social preview URLs in `index.html` use the official
+portfolio host, https://0ansh.netlify.app/. Update them and `public/sitemap.xml`
+if the production domain changes.
 
 ## Structure
 
