@@ -51,8 +51,9 @@ export default function Hero() {
         <div className="hero-grid">
           <div className="hero-copy">
             <p className="hero-sub">
-              Authentication, access control, and server-side trust. I find the missing check,
-              prove it with two accounts, and report only what an attacker can do with it.
+              I’m {identity.fullName}, a cybersecurity researcher and bug bounty hunter based in Nepal.
+              I focus on web and API security, authentication, access control, and server-side trust.
+              I test within authorized research programs and report findings responsibly.
             </p>
 
             <div className="hero-actions">
